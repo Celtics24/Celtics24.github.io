@@ -158,8 +158,22 @@ function renderSyncCard(force) {
       
       <span class="reminders-text"><span class="reminders-title">הסנכרון פעיל</span>
       <span class="reminders-sub">הרצף והסימונים מתעדכנים בין המכשירים שלך</span>
-      <span class="sync-code" title="הקוד לחיבור מכשיר נוסף">${prettyCode(code)}</span></span>
+      <span class="sync-row"><span class="sync-code" title="הקוד לחיבור מכשיר נוסף">${prettyCode(code)}</span><button type="button" class="reminders-btn" id="sync-copy">העתקה</button></span></span>
       <button type="button" class="reminders-btn" id="sync-unlink">ניתוק</button></div>`;
+    document.getElementById('sync-copy').addEventListener('click', async ev => {
+      const btn = ev.currentTarget;
+      const text = prettyCode(code);
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) {}
+        ta.remove();
+      }
+      if (ok) { btn.textContent = 'הועתק'; btn.disabled = true; setTimeout(() => { btn.textContent = 'העתקה'; btn.disabled = false; }, 1500); }
+    });
     document.getElementById('sync-unlink').addEventListener('click', async ev => {
       ev.target.disabled = true;
       await unlinkSync(false); // this device only; the other device keeps syncing
